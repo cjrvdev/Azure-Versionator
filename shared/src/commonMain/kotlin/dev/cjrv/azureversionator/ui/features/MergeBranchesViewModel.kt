@@ -155,6 +155,10 @@ class MergeBranchesViewModel(
 
             val targets = _state.value.selectedBranches.toList().sortedBy { it.lowercase() }
             for (targetName in targets) {
+                if (_state.value.isStopRequested) {
+                    setResult(targetName, MergeStatus.Skipped)
+                    continue
+                }
                 val target = stats.firstOrNull { it.name == targetName && !it.isBaseVersion }
                 when {
                     target == null -> setResult(targetName, MergeStatus.Failed, "Branch no longer exists")
@@ -182,8 +186,12 @@ class MergeBranchesViewModel(
                 current.copy(selectedBranches = current.selectedBranches - completed)
             }
             loadStats()
-            _state.update { it.copy(isMerging = false) }
+            _state.update { it.copy(isMerging = false, isStopRequested = false) }
         }
+    }
+
+    fun stopMerging() {
+        if (_state.value.isMerging) _state.update { it.copy(isStopRequested = true) }
     }
 
     fun onErrorConsumed() = _state.update { it.copy(generalError = null) }
@@ -231,7 +239,7 @@ class MergeBranchesViewModel(
             )
     }
 
-    enum class MergeStatus { InProgress, Merged, UpToDate, Failed }
+    enum class MergeStatus { InProgress, Merged, UpToDate, Failed, Skipped }
 
     data class BranchMergeResult(val status: MergeStatus, val message: String? = null)
 
@@ -254,6 +262,7 @@ class MergeBranchesViewModel(
         val selectedBranches: Set<String> = emptySet(),
 
         val isMerging: Boolean = false,
+        val isStopRequested: Boolean = false,
         val results: Map<String, BranchMergeResult> = emptyMap(),
 
         val generalError: String? = null

@@ -95,6 +95,9 @@
     <string name="merge_filter_branches">Filter branches</string>
     <string name="merge_refresh">Refresh Stats</string>
     <string name="merge_submit">Merge</string>
+    <string name="merge_stop">Stop</string>
+    <string name="merge_stopping">Stopping…</string>
+    <string name="merge_status_skipped">Skipped</string>
     <string name="merge_no_branches">No branches to show</string>
     <string name="merge_up_to_date">Up to date</string>
     <string name="merge_pending_commits">%1$d commits behind</string>

@@ -40,6 +40,9 @@ import azureversionator.shared.generated.resources.merge_source_branch
 import azureversionator.shared.generated.resources.merge_status_failed
 import azureversionator.shared.generated.resources.merge_status_merged
 import azureversionator.shared.generated.resources.merge_status_merging
+import azureversionator.shared.generated.resources.merge_status_skipped
+import azureversionator.shared.generated.resources.merge_stop
+import azureversionator.shared.generated.resources.merge_stopping
 import azureversionator.shared.generated.resources.merge_submit
 import azureversionator.shared.generated.resources.merge_target_branches
 import azureversionator.shared.generated.resources.merge_up_to_date
@@ -50,6 +53,7 @@ import dev.cjrv.azureversionator.theme.MarginMedium
 import dev.cjrv.azureversionator.ui.Screen
 import dev.cjrv.azureversionator.ui.composables.CustomPrimaryButton
 import dev.cjrv.azureversionator.ui.composables.CustomSearchableDropdownField
+import dev.cjrv.azureversionator.ui.composables.CustomSecondaryButton
 import dev.cjrv.azureversionator.ui.composables.CustomSecondaryCompactButton
 import dev.cjrv.azureversionator.ui.composables.CustomTextField
 import dev.cjrv.azureversionator.ui.composables.InfiniteLoadingIndicator
@@ -206,30 +210,41 @@ fun MergeBranchesScreen(onNavigateBack: () -> Unit) {
                                     }
                                 }
 
-                                CustomPrimaryButton(
-                                    text = "${stringResource(Res.string.merge_submit)}${
-                                        pluralStringResource(
-                                            Res.plurals.branches_selected,
-                                            state.selectedBranches.size,
-                                            state.selectedBranches.size
-                                        )
-                                    }",
-                                    onClick = vm::mergeSelected,
-                                    enabled = state.selectedBranches.isNotEmpty() && !busy,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = vectorResource(Res.drawable.arrow_split),
-                                            contentDescription = "${stringResource(Res.string.merge_submit)}${
-                                                pluralStringResource(
-                                                    Res.plurals.branches_selected,
-                                                    state.selectedBranches.size,
-                                                    state.selectedBranches.size
-                                                )
-                                            }"
+                                Row(horizontalArrangement = Arrangement.spacedBy(MarginMedium)) {
+                                    CustomPrimaryButton(
+                                        text = "${stringResource(Res.string.merge_submit)}${
+                                            pluralStringResource(
+                                                Res.plurals.branches_selected,
+                                                state.selectedBranches.size,
+                                                state.selectedBranches.size
+                                            )
+                                        }",
+                                        onClick = vm::mergeSelected,
+                                        enabled = state.selectedBranches.isNotEmpty() && !busy,
+                                        modifier = Modifier.weight(1f),
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = vectorResource(Res.drawable.arrow_split),
+                                                contentDescription = "${stringResource(Res.string.merge_submit)}${
+                                                    pluralStringResource(
+                                                        Res.plurals.branches_selected,
+                                                        state.selectedBranches.size,
+                                                        state.selectedBranches.size
+                                                    )
+                                                }"
+                                            )
+                                        }
+                                    )
+                                    if (state.isMerging) {
+                                        CustomSecondaryButton(
+                                            text = stringResource(
+                                                if (state.isStopRequested) Res.string.merge_stopping else Res.string.merge_stop
+                                            ),
+                                            onClick = vm::stopMerging,
+                                            enabled = !state.isStopRequested
                                         )
                                     }
-                                )
+                                }
                             }
                         }
                     }
@@ -257,6 +272,9 @@ private fun BranchRow(
 
         MergeBranchesViewModel.MergeStatus.UpToDate ->
             stringResource(Res.string.merge_up_to_date) to colors.onSurface.copy(alpha = 0.6f)
+
+        MergeBranchesViewModel.MergeStatus.Skipped ->
+            stringResource(Res.string.merge_status_skipped) to colors.onSurface.copy(alpha = 0.6f)
 
         MergeBranchesViewModel.MergeStatus.Failed ->
             stringResource(Res.string.merge_status_failed, result.message.orEmpty()) to colors.error
