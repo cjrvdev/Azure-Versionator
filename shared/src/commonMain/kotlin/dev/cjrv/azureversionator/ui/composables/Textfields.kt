@@ -141,7 +141,6 @@ fun CustomMultilineTextField(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> CustomDropdownField(
     label: String,
@@ -216,7 +215,6 @@ fun <T> CustomDropdownField(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> CustomSearchableDropdownField(
     label: String,
