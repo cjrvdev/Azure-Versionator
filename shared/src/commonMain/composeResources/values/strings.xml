@@ -76,7 +76,7 @@
     <string name="create_new_pat">Create New PAT</string>
     <string name="open_azure_settings">Open Azure Settings</string>
     <string name="create_pat_help">Before creating a new token...</string>
-    <string name="create_pat_help_message">PAT must have:\n -'Code' READ, WRITE AND MANAGE permissions\n -'Build' READ AND EXECUTE permissions</string>
+    <string name="create_pat_help_message">PAT must have:\n -'Code' READ, WRITE AND MANAGE permissions\n -'Build' READ AND EXECUTE permissions\n -'Work Items' READ permissions</string>
 
     <!-- Home UI Tech Styles -->
     <string name="active_profile_label">ACTIVE PROFILE</string>
